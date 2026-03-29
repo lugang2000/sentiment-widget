@@ -1,0 +1,39 @@
+version: "3.9"
+
+# docker-compose.yml
+#
+# Starts both the React dev server and the Node.js backend with one command:
+#   docker compose up
+#
+# Frontend → http://localhost:3000
+# Backend  → http://localhost:5000
+
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: sentiment-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=development
+      - PORT=5000
+      - ALLOWED_ORIGINS=http://localhost:3000
+    restart: unless-stopped
+
+  frontend:
+    image: node:20-alpine
+    container_name: sentiment-frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_MODE=online
+      - REACT_APP_API_URL=http://localhost:5000
+    command: sh -c "npm install && npm start"
+    depends_on:
+      - backend
+    restart: unless-stopped
